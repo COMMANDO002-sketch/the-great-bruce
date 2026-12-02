@@ -75,4 +75,18 @@ const uploadedPhotos = [
   featured,
 }));
 
-export const gallery = [...originalPhotos, ...uploadedPhotos];
+const featuredCaptions = {
+  "original-3": "REDMAN",
+  "original-4": "DRILL",
+  "original-7": "NBG",
+  "upload-10": "THE SMILES",
+  "upload-21": "GAPOSA FINE BOY",
+  "upload-29": "MAN OF STEEZ",
+  "upload-38": "GRADUATE",
+  "upload-40": "ALHAMDULILAHI",
+};
+
+export const gallery = [...originalPhotos, ...uploadedPhotos].map((item) => ({
+  ...item,
+  kicker: featuredCaptions[item.id] ?? item.kicker,
+}));

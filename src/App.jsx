@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { birthday, gallery, storyPhoto } from "./data";
 
@@ -49,36 +50,47 @@ function Soundtrack() {
     if (!audio) return undefined;
 
     audio.volume = 0.55;
-    const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
-
-    const tryPlay = () => {
-      if (!audio.paused) return;
-      const attempt = audio.play();
-      if (attempt) {
-        attempt.then(
-          () => setPlaybackState("playing"),
-          (error) => setPlaybackState(error.name === "NotAllowedError" ? "blocked" : "error")
-        );
-      }
-    };
-
-    const removeUnlockListeners = () => {
-      unlockEvents.forEach((event) => window.removeEventListener(event, tryPlay));
-      audio.removeEventListener("playing", removeUnlockListeners);
-    };
-
     const handlePlaying = () => setPlaybackState("playing");
-    unlockEvents.forEach((event) => window.addEventListener(event, tryPlay, { passive: true }));
-    audio.addEventListener("playing", removeUnlockListeners, { once: true });
+    const handlePause = () => setPlaybackState("paused");
+    const handleError = () => setPlaybackState("error");
+
     audio.addEventListener("playing", handlePlaying);
-    tryPlay();
+    audio.addEventListener("pause", handlePause);
+    audio.addEventListener("error", handleError);
+    audio.play().catch((error) => {
+      setPlaybackState(error.name === "NotAllowedError" ? "blocked" : "error");
+    });
 
     return () => {
-      unlockEvents.forEach((event) => window.removeEventListener(event, tryPlay));
-      audio.removeEventListener("playing", removeUnlockListeners);
       audio.removeEventListener("playing", handlePlaying);
+      audio.removeEventListener("pause", handlePause);
+      audio.removeEventListener("error", handleError);
     };
   }, []);
+
+  const togglePlayback = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!audio.paused) {
+      audio.pause();
+      setPlaybackState("paused");
+      return;
+    }
+
+    setPlaybackState("starting");
+    audio.play().catch((error) => {
+      setPlaybackState(error.name === "NotAllowedError" ? "blocked" : "error");
+    });
+  };
+
+  const buttonLabel = {
+    starting: "Starting music...",
+    blocked: "Tap to start music",
+    playing: "Pause music (playing)",
+    paused: "Play music (paused)",
+    error: "Retry music",
+  }[playbackState];
 
   return (
     <>
@@ -86,26 +98,18 @@ function Soundtrack() {
         ref={audioRef}
         src="/assets/audio/birthday-soundtrack.mp3"
         preload="auto"
-        autoPlay
         loop
         hidden
       />
-      {playbackState !== "playing" && playbackState !== "starting" && (
-        <button
-          type="button"
-          className="music-prompt"
-          onClick={() => {
-            const audio = audioRef.current;
-            if (!audio) return;
-            audio.play().then(
-              () => setPlaybackState("playing"),
-              () => setPlaybackState("error")
-            );
-          }}
-        >
-          {playbackState === "blocked" ? "Tap to start the music" : "Try playing the music again"}
-        </button>
-      )}
+      <button
+        type="button"
+        className="music-prompt"
+        onClick={togglePlayback}
+        disabled={playbackState === "starting"}
+        aria-label={`Music control: ${buttonLabel}`}
+      >
+        {buttonLabel}
+      </button>
     </>
   );
 }
@@ -684,7 +688,7 @@ export default function App() {
             <div className="hero-copy">
               <p className="hero-kicker">
                 <span aria-hidden="true" />
-                The birthday campaign
+                A CELEBRATION OF KAZEEM
               </p>
               <h1 className="hero-title">
                 <span className="hero-title-top">Happy Birthday</span>{" "}
