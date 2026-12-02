@@ -24,6 +24,16 @@ function Label({ children, dark = false }) {
   return <p className={`label${dark ? " label-dark" : ""}`}>{children}</p>;
 }
 
+function AmbientField() {
+  return (
+    <div className="ambient-field" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
+
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(
     () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
@@ -104,11 +114,12 @@ function Soundtrack() {
       <button
         type="button"
         className="music-prompt"
+        data-state={playbackState}
         onClick={togglePlayback}
         disabled={playbackState === "starting"}
         aria-label={`Music control: ${buttonLabel}`}
       >
-        {buttonLabel}
+        <span key={playbackState}>{buttonLabel}</span>
       </button>
     </>
   );
@@ -177,6 +188,12 @@ function HeroMedia({ reducedMotion }) {
         />
       )}
       <div className="hero-media-shade" />
+      <div className="hero-orbits">
+        <span className="hero-orbit hero-orbit-one" />
+        <span className="hero-orbit hero-orbit-two" />
+        <span className="hero-orbit-dot hero-orbit-dot-one" />
+        <span className="hero-orbit-dot hero-orbit-dot-two" />
+      </div>
       <span className="hero-media-caption">The birthday campaign film</span>
     </div>
   );
@@ -224,7 +241,9 @@ function Countdown() {
               data-reveal
               style={{ "--reveal-delay": `${index * 70}ms` }}
             >
-              <strong>{String(value).padStart(2, "0")}</strong>
+              <strong key={value} className="countdown-value">
+                {String(value).padStart(2, "0")}
+              </strong>
               <span>{unit}</span>
             </div>
           ))}
@@ -338,7 +357,7 @@ function Wishes() {
 
   return (
     <section id="wishes" className="wishes-section" data-reveal>
-      <div className="wish-form-wrap">
+      <div className="wish-form-wrap" data-reveal>
         <Label>Letters to the Cover Star</Label>
         <h2>Leave a birthday wish</h2>
         <p className="privacy-note" id="wish-form-help">
@@ -382,7 +401,7 @@ function Wishes() {
           </p>
         </form>
       </div>
-      <div className="wish-list">
+      <div className="wish-list" data-reveal style={{ "--reveal-delay": "100ms" }}>
         <p className="wish-count">
           {wishes.length} {wishes.length === 1 ? "wish" : "wishes"}
         </p>
@@ -420,7 +439,7 @@ function LookbookCard({ item, index, onOpen }) {
     <figure
       className="look-card"
       data-reveal
-      style={{ "--reveal-delay": `${(index % 4) * 70}ms` }}
+      style={{ "--reveal-delay": `${(index % 8) * 65}ms` }}
     >
       <button
         type="button"
@@ -449,9 +468,6 @@ function LookbookCard({ item, index, onOpen }) {
               <Star />
             </div>
           )}
-          <span className="look-index" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}
-          </span>
         </div>
       </button>
       <figcaption>
@@ -630,6 +646,7 @@ export default function App() {
 
   return (
     <div className="site">
+      <AmbientField />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -818,12 +835,11 @@ export default function App() {
             </div>
             <div className="moments-grid">
               {[
-                ["01", "The bold leap", "Meet new possibilities with courage and trust your momentum."],
-                ["02", "The quiet win", "Celebrate every step that carries you closer to what matters."],
-                ["03", "The bright yes", "Choose dreams that inspire confidence and growth."],
-              ].map(([number, title, copy], index) => (
+                ["The bold leap", "Meet new possibilities with courage and trust your momentum."],
+                ["The quiet win", "Celebrate every step that carries you closer to what matters."],
+                ["The bright yes", "Choose dreams that inspire confidence and growth."],
+              ].map(([title, copy], index) => (
                 <article key={title} data-reveal style={{ "--reveal-delay": `${index * 90}ms` }}>
-                  <span className="moment-number">{number}</span>
                   <h3>{title}</h3>
                   <p>{copy}</p>
                 </article>
@@ -837,7 +853,7 @@ export default function App() {
         <Wishes />
       </main>
 
-      <footer>
+      <footer data-reveal>
         <div className="footer-inner">
           <div>
             <p className="footer-brand">{name}</p>
